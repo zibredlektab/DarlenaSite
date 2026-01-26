@@ -1,7 +1,6 @@
 <script>
      $('.charger,img').click(function() {
           var clickedObj = event.target;
-          console.log(clickedObj.tagName + " with class " + clickedObj.className + " was clicked");
           var container = clickedObj.parentNode.parentNode;
 
           var charger = container.querySelector(".charger");
@@ -34,7 +33,6 @@ function fadeout(obj, container, videocontainer, videoframe, autoplay = true) {
               obj.style.opacity -= 0.1;
               brightness -= 0.1;
               container.style.filter = "brightness(" + brightness + ")";
-              console.log ("brightness is now " + brightness);
           } else {
 
                
@@ -66,17 +64,20 @@ function pauseAllVideos() {
 
 // Slideshow stuff
 
-let slideIndex = 0;
-showSlides(slideIndex, false);
+let slideIndex = new Map();
+slideIndex.set("SofiTukker", 0);
+slideIndex.set("SGDQ", 0);
+showSlides("SofiTukker", slideIndex.get("SofiTukker"), false);
+showSlides("SGDQ", slideIndex.get("SGQD"), false);
 
 // Next/prev controls
-function plusSlides(n) {
-    showSlides(slideIndex += n);
+function plusSlides(seriesName, n) {
+    showSlides(seriesName, slideIndex.set(seriesName, slideIndex.get(seriesName) + n));
 }
 
 // Thumbnail image controls
-function currentSlide(n) {
-    showSlides(slideIndex = n);
+function currentSlide(seriesName, n) {
+    showSlides(seriesName, slideIndex.set(seriesName, n));
 }
 
 function replaceUrlParam(url, paramName, paramValue)
@@ -92,12 +93,13 @@ function replaceUrlParam(url, paramName, paramValue)
     return url + (url.indexOf('?')>0 ? '&' : '?') + paramName + '=' + paramValue;
 }
 
-function showSlides(n, autoplay = true) {
+function showSlides(seriesName, n, autoplay = true) {
     let index;
-    let slides = document.getElementsByClassName("mySlides"); // get list of all slides in the doc
-    let dots = document.getElementsByClassName("dot"); // get list of all dots in the doc
-    if (n >= slides.length ) { slideIndex = 0 } // loop around top end
-    if (n < 0) { slideIndex = slides.length - 1 } // loop around bottom end
+    let slides = document.getElementsByClassName("mySlides-"+seriesName); // get list of all slides in the doc
+    console.log("found " + slides.length + " slides in series " + seriesName);
+    let dots = document.getElementsByClassName("dot-"+seriesName); // get list of all dots in the doc
+    if (n >= slides.length ) { slideIndex.set(seriesName, 0) } // loop around top end
+    if (n < 0) { slideIndex.set(seriesName, slides.length - 1) } // loop around bottom end
     for (index = 0; index < slides.length; index++) { // make all slides invisible
         slides[index].style.display = "none";
         // pause playback
@@ -107,12 +109,12 @@ function showSlides(n, autoplay = true) {
     for (index = 0; index < dots.length; index++) { // make all dots inactive
         dots[index].className = dots[index].className.replace(" active", "");
     }
-    slides[slideIndex].style.display = "block"; // make the slide at the current index visible
+    slides[slideIndex.get(seriesName)].style.display = "block"; // make the slide at the current index visible
     if (autoplay) {
-        var videoframe = slides[slideIndex].querySelector("iframe");
+        var videoframe = slides[slideIndex.get(seriesName)].querySelector("iframe");
         videoframe.src = replaceUrlParam(videoframe.src, "autoplay", 1);
     }
     
-    dots[slideIndex].className += " active"; // make the dot at the current index active
+    dots[slideIndex.get(seriesName)].className += " active"; // make the dot at the current index active
 }
 </script>
